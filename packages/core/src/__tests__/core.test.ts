@@ -161,6 +161,13 @@ describe('markdown & prompt', () => {
 				allowImages: (url) => url.includes('token=ok')
 			})
 		).toContain('<img src="https://assets.example.org/img.png?token=ok"');
+		expect(
+			renderMarkdown('![Boom](https://cdn.example.com/a.png)', {
+				allowImages: () => {
+					throw new Error('predicate failure');
+				}
+			})
+		).toBe('<p>Boom</p>');
 
 		// Nested linked images and code inside links must not leak placeholder tokens
 		expect(renderMarkdown('[![a](https://cdn.example.com/i.png)](https://example.com)')).toBe(

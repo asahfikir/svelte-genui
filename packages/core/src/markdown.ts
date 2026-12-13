@@ -45,7 +45,13 @@ function isAllowedImageUrl(escapedUrl: string, policy?: AllowImagesPolicy): bool
 	if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
 
 	if (policy === true) return true;
-	if (typeof policy === 'function') return Boolean(policy(rawUrl));
+	if (typeof policy === 'function') {
+		try {
+			return Boolean(policy(rawUrl));
+		} catch {
+			return false;
+		}
+	}
 	if (Array.isArray(policy)) {
 		const host = parsed.hostname.toLowerCase();
 		return policy.some((allowed) => {

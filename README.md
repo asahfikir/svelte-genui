@@ -102,6 +102,8 @@ To protect against LLM prompt-injection data exfiltration (`![pixel](https://evi
 <GenUIRenderer content={msg} allowImages={['cdn.example.com']} />
 ```
 
+> **Note:** A host on the `allowImages` allow-list still receives whatever query string the model wrote in the URL, so only list hosts you control/run (or pass a predicate function to inspect and reject unexpected query parameters).
+
 ### Tier 2 — Unstyled + Slot Classes
 
 ```svelte
