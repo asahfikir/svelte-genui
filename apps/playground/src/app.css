@@ -1,0 +1,10 @@
+@import "tailwindcss";
+@import "svelte-genui/styles";
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+	min-height: 100%;
+	font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+}

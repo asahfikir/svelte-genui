@@ -1,0 +1,35 @@
+{
+  "name": "svelte-genui",
+  "version": "0.1.0",
+  "description": "Theme-agnostic, streaming-ready Generative UI components for Svelte 5",
+  "license": "MIT",
+  "type": "module",
+  "svelte": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "svelte": "./src/index.ts",
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./styles": "./src/styles/index.css",
+    "./themes/neutral.css": "./src/themes/neutral.css",
+    "./themes/parchment.css": "./src/themes/parchment.css",
+    "./themes/glass-slate.css": "./src/themes/glass-slate.css",
+    "./themes/shadcn-bridge.css": "./src/themes/shadcn-bridge.css"
+  },
+  "dependencies": {
+    "@svelte-genui/core": "file:../core"
+  },
+  "peerDependencies": {
+    "svelte": "^5.0.0"
+  },
+  "devDependencies": {
+    "svelte": "^5.25.0",
+    "svelte-check": "^4.1.5",
+    "typescript": "^5.8.2"
+  },
+  "scripts": {
+    "check": "svelte-check --tsconfig ./tsconfig.json"
+  }
+}

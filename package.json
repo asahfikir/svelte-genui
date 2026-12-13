@@ -1,0 +1,19 @@
+{
+  "name": "svelte-genui-monorepo",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "test": "bun test",
+    "check": "bun run --filter '*' check",
+    "dev:playground": "bun run --cwd apps/playground dev",
+    "build:playground": "bun run --cwd apps/playground build",
+    "prepare:playground": "bun run --cwd apps/playground prepare"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "typescript": "^5.8.2"
+  }
+}

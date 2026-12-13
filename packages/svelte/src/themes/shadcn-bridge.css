@@ -1,0 +1,19 @@
+@layer genui {
+	/* Automatically bridges Tailwind / shadcn-svelte CSS custom properties */
+	[data-genui-theme='shadcn'] {
+		--genui-bg: transparent;
+		--genui-surface: var(--card, #ffffff);
+		--genui-surface-alt: var(--muted, #f4f4f5);
+		--genui-border: var(--border, #e4e4e7);
+		--genui-border-strong: var(--ring, #a1a1aa);
+		--genui-text: var(--card-foreground, var(--foreground, #09090b));
+		--genui-text-muted: var(--muted-foreground, #71717a);
+		--genui-accent: var(--primary, #18181b);
+		--genui-accent-soft: color-mix(in srgb, var(--primary, #18181b) 12%, transparent);
+		--genui-accent-contrast: var(--primary-foreground, #fafafa);
+		--genui-danger: var(--destructive, #ef4444);
+		--genui-radius: var(--radius, 0.625rem);
+		--genui-shadow: none;
+		--genui-blur: 0px;
+	}
+}

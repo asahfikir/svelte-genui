@@ -1,0 +1,28 @@
+@layer genui {
+	/* Warm editorial parchment light preset */
+	[data-genui-theme='parchment'] {
+		--genui-bg: transparent;
+		--genui-surface: #fdfaf4;
+		--genui-surface-alt: #f5efe3;
+		--genui-border: rgba(120, 92, 56, 0.16);
+		--genui-border-strong: rgba(120, 92, 56, 0.28);
+		--genui-text: #2c2219;
+		--genui-text-muted: #78695a;
+		--genui-accent: #d97706;
+		--genui-accent-soft: rgba(217, 119, 6, 0.12);
+		--genui-accent-contrast: #ffffff;
+		--genui-ok: #2f7d4d;
+		--genui-ok-soft: rgba(47, 125, 77, 0.12);
+		--genui-warn: #b45309;
+		--genui-warn-soft: rgba(180, 83, 9, 0.13);
+		--genui-danger: #b91c1c;
+		--genui-danger-soft: rgba(185, 28, 28, 0.11);
+		--genui-info: #0f766e;
+		--genui-info-soft: rgba(15, 118, 110, 0.11);
+		--genui-radius: 12px;
+		--genui-radius-sm: 8px;
+		--genui-font-display: Georgia, 'Times New Roman', serif;
+		--genui-shadow: 0 2px 10px rgba(72, 50, 24, 0.06);
+		--genui-blur: 0px;
+	}
+}

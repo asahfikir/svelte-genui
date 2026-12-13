@@ -1,0 +1,23 @@
+{
+  "name": "@svelte-genui/core",
+  "version": "0.1.0",
+  "description": "Framework-agnostic streaming parser, schema repair, Markdown renderer, and prompt builder for svelte-genui",
+  "license": "MIT",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "typescript": "^5.8.2"
+  }
+}

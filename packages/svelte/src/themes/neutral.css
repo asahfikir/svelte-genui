@@ -1,0 +1,68 @@
+@layer genui {
+	[data-genui-theme='neutral'] {
+		--genui-bg: transparent;
+		--genui-surface: #ffffff;
+		--genui-surface-alt: #f8fafc;
+		--genui-border: rgba(15, 23, 42, 0.12);
+		--genui-border-strong: rgba(15, 23, 42, 0.22);
+		--genui-text: #0f172a;
+		--genui-text-muted: #64748b;
+		--genui-accent: #2563eb;
+		--genui-accent-soft: rgba(37, 99, 235, 0.1);
+		--genui-accent-contrast: #ffffff;
+		--genui-ok: #16a34a;
+		--genui-ok-soft: rgba(22, 163, 74, 0.12);
+		--genui-warn: #d97706;
+		--genui-warn-soft: rgba(217, 119, 6, 0.12);
+		--genui-danger: #dc2626;
+		--genui-danger-soft: rgba(220, 38, 38, 0.12);
+		--genui-info: #0284c7;
+		--genui-info-soft: rgba(2, 132, 199, 0.12);
+		--genui-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+		--genui-blur: 0px;
+	}
+
+	[data-genui-theme='neutral'][data-genui-mode='dark'] {
+		--genui-surface: #111827;
+		--genui-surface-alt: #1e293b;
+		--genui-border: rgba(148, 163, 184, 0.18);
+		--genui-border-strong: rgba(148, 163, 184, 0.3);
+		--genui-text: #f1f5f9;
+		--genui-text-muted: #94a3b8;
+		--genui-accent: #60a5fa;
+		--genui-accent-soft: rgba(96, 165, 250, 0.16);
+		--genui-accent-contrast: #0b1220;
+		--genui-ok: #4ade80;
+		--genui-ok-soft: rgba(74, 222, 128, 0.15);
+		--genui-warn: #fbbf24;
+		--genui-warn-soft: rgba(251, 191, 36, 0.15);
+		--genui-danger: #f87171;
+		--genui-danger-soft: rgba(248, 113, 113, 0.15);
+		--genui-info: #38bdf8;
+		--genui-info-soft: rgba(56, 189, 248, 0.15);
+		--genui-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+	}
+
+	@media (prefers-color-scheme: dark) {
+		[data-genui-theme='neutral'][data-genui-mode='auto'] {
+			--genui-surface: #111827;
+			--genui-surface-alt: #1e293b;
+			--genui-border: rgba(148, 163, 184, 0.18);
+			--genui-border-strong: rgba(148, 163, 184, 0.3);
+			--genui-text: #f1f5f9;
+			--genui-text-muted: #94a3b8;
+			--genui-accent: #60a5fa;
+			--genui-accent-soft: rgba(96, 165, 250, 0.16);
+			--genui-accent-contrast: #0b1220;
+			--genui-ok: #4ade80;
+			--genui-ok-soft: rgba(74, 222, 128, 0.15);
+			--genui-warn: #fbbf24;
+			--genui-warn-soft: rgba(251, 191, 36, 0.15);
+			--genui-danger: #f87171;
+			--genui-danger-soft: rgba(248, 113, 113, 0.15);
+			--genui-info: #38bdf8;
+			--genui-info-soft: rgba(56, 189, 248, 0.15);
+			--genui-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+		}
+	}
+}
