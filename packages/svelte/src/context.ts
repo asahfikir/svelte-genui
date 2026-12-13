@@ -1,5 +1,5 @@
 import { getContext, setContext, type Component } from 'svelte';
-import type { GenUIActionEvent } from '@svelte-genui/core';
+import type { AllowImagesPolicy, GenUIActionEvent } from '@svelte-genui/core';
 import type { GenUIClassSlots, GenUIRegistry } from './registry';
 
 const CONTEXT_KEY = Symbol('svelte-genui-context');
@@ -18,6 +18,7 @@ export interface GenUIContextValue {
 	onAction?: (event: GenUIActionEvent) => void;
 	renderMarkdown?: GenUIMarkdownRenderer;
 	markdownComponent?: GenUIMarkdownComponent;
+	allowImages?: AllowImagesPolicy;
 }
 
 export function setGenUIContext(value: GenUIContextValue): void {

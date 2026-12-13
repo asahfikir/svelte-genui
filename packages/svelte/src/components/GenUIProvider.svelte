@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import type { GenUIActionEvent } from '@svelte-genui/core';
+	import type { AllowImagesPolicy, GenUIActionEvent } from '@svelte-genui/core';
 	import {
 		setGenUIContext,
 		type GenUIMarkdownComponent,
@@ -19,6 +19,7 @@
 		onAction,
 		renderMarkdown,
 		markdownComponent,
+		allowImages = false,
 		children
 	}: {
 		theme?: GenUIThemeName;
@@ -29,6 +30,7 @@
 		onAction?: (event: GenUIActionEvent) => void;
 		renderMarkdown?: GenUIMarkdownRenderer;
 		markdownComponent?: GenUIMarkdownComponent;
+		allowImages?: AllowImagesPolicy;
 		children: Snippet;
 	} = $props();
 
@@ -56,6 +58,9 @@
 		},
 		get markdownComponent() {
 			return markdownComponent;
+		},
+		get allowImages() {
+			return allowImages;
 		}
 	});
 </script>

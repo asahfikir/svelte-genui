@@ -1,5 +1,8 @@
 <script lang="ts">
-	import { renderMarkdown as defaultRenderMarkdown } from '@svelte-genui/core';
+	import {
+		renderMarkdown as defaultRenderMarkdown,
+		type AllowImagesPolicy
+	} from '@svelte-genui/core';
 	import {
 		getGenUIContext,
 		type GenUIMarkdownComponent,
@@ -10,19 +13,28 @@
 		content,
 		renderMarkdown,
 		markdownComponent,
+		allowImages,
 		class: className = ''
 	}: {
 		content: string;
 		renderMarkdown?: GenUIMarkdownRenderer;
 		markdownComponent?: GenUIMarkdownComponent;
+		allowImages?: AllowImagesPolicy;
 		class?: string;
 	} = $props();
 
 	const ctx = getGenUIContext();
 
 	let CustomComponent = $derived(markdownComponent ?? ctx?.markdownComponent);
-	let activeRender = $derived(renderMarkdown ?? ctx?.renderMarkdown ?? defaultRenderMarkdown);
-	let html = $derived(CustomComponent ? '' : activeRender(content));
+	let customRender = $derived(renderMarkdown ?? ctx?.renderMarkdown);
+	let activeAllowImages = $derived(allowImages ?? ctx?.allowImages ?? false);
+	let html = $derived(
+		CustomComponent
+			? ''
+			: customRender
+				? customRender(content)
+				: defaultRenderMarkdown(content, { allowImages: activeAllowImages })
+	);
 </script>
 
 {#if CustomComponent}

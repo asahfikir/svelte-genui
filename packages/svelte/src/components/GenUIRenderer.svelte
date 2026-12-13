@@ -1,6 +1,7 @@
 <script lang="ts">
 	import {
 		parseGenUI,
+		type AllowImagesPolicy,
 		type GenUIActionEvent,
 		type GenUIBlockInput
 	} from '@svelte-genui/core';
@@ -28,6 +29,7 @@
 		onAction,
 		renderMarkdown,
 		markdownComponent,
+		allowImages,
 		allowCustom = true,
 		class: className = '',
 		style = ''
@@ -41,6 +43,7 @@
 		onAction?: (event: GenUIActionEvent) => void;
 		renderMarkdown?: GenUIMarkdownRenderer;
 		markdownComponent?: GenUIMarkdownComponent;
+		allowImages?: AllowImagesPolicy;
 		allowCustom?: boolean;
 		class?: string;
 		style?: string;
@@ -56,6 +59,7 @@
 	let activeAction = $derived(onAction ?? parentCtx?.onAction);
 	let activeRenderMarkdown = $derived(renderMarkdown ?? parentCtx?.renderMarkdown);
 	let activeMarkdownComponent = $derived(markdownComponent ?? parentCtx?.markdownComponent);
+	let activeAllowImages = $derived(allowImages ?? parentCtx?.allowImages ?? false);
 
 	setGenUIContext({
 		get theme() {
@@ -81,6 +85,9 @@
 		},
 		get markdownComponent() {
 			return activeMarkdownComponent;
+		},
+		get allowImages() {
+			return activeAllowImages;
 		}
 	});
 
@@ -100,6 +107,7 @@
 				content={seg.content}
 				renderMarkdown={activeRenderMarkdown}
 				markdownComponent={activeMarkdownComponent}
+				allowImages={activeAllowImages}
 			/>
 		{:else if seg.kind === 'streaming'}
 			<StreamingBlock blockTypeHint={seg.blockTypeHint} classes={activeClasses} />

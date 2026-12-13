@@ -1,6 +1,18 @@
 const SENTINEL_OPEN = '\uE000';
 const SENTINEL_CLOSE = '\uE001';
 
+export type AllowImagesPolicy = boolean | string[] | ((url: string) => boolean);
+
+export interface RenderMarkdownOptions {
+	/**
+	 * Controls whether external `![alt](https://...)` images render `<img>` tags.
+	 * Defaults to `false` to prevent LLM prompt-injection data exfiltration via image URLs.
+	 * Pass `true` to allow all `http:`/`https:` images, `string[]` for a hostname allow-list,
+	 * or `(url) => boolean` for custom validation.
+	 */
+	allowImages?: AllowImagesPolicy;
+}
+
 export function escapeHtml(input: string): string {
 	return input
 		.replace(/&/g, '&amp;')
@@ -8,6 +20,40 @@ export function escapeHtml(input: string): string {
 		.replace(/>/g, '&gt;')
 		.replace(/"/g, '&quot;')
 		.replace(/'/g, '&#39;');
+}
+
+function unescapeBasicHtml(input: string): string {
+	return input
+		.replace(/&#39;/g, "'")
+		.replace(/&quot;/g, '"')
+		.replace(/&gt;/g, '>')
+		.replace(/&lt;/g, '<')
+		.replace(/&amp;/g, '&');
+}
+
+function isAllowedImageUrl(escapedUrl: string, policy?: AllowImagesPolicy): boolean {
+	if (!policy) return false;
+	const rawUrl = unescapeBasicHtml(escapedUrl);
+	if (!/^https?:\/\//i.test(rawUrl)) return false;
+
+	let parsed: URL;
+	try {
+		parsed = new URL(rawUrl);
+	} catch {
+		return false;
+	}
+	if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+
+	if (policy === true) return true;
+	if (typeof policy === 'function') return Boolean(policy(rawUrl));
+	if (Array.isArray(policy)) {
+		const host = parsed.hostname.toLowerCase();
+		return policy.some((allowed) => {
+			const normalized = allowed.trim().toLowerCase();
+			return normalized !== '' && host === normalized;
+		});
+	}
+	return false;
 }
 
 const IMAGE_REGEX = /!\[([^\]]*)\]\(((?:[^()\s]|\([^()\s]*\))+)\)/g;
@@ -21,10 +67,11 @@ function formatInlineEmphasis(text: string): string {
 		.replace(/(?<!\*)\*([^\n*](?:[^\n]*?[^\n*])?)\*(?!\*)/g, '<em>$1</em>');
 }
 
-function renderInline(raw: string): string {
+function renderInline(raw: string, options: RenderMarkdownOptions = {}): string {
 	const cleaned = raw.replace(/[\uE000\uE001]/g, '');
 	const codeSpans: string[] = [];
-	const tagTokens: string[] = [];
+	const imageTokens: string[] = [];
+	const linkTokens: string[] = [];
 
 	const withCodeTokens = cleaned.replace(/`([^`\n]+)`/g, (_, code: string) => {
 		const idx = codeSpans.length;
@@ -34,15 +81,15 @@ function renderInline(raw: string): string {
 
 	let html = escapeHtml(withCodeTokens);
 
-	// Images first: ![alt](url) — allow only http:// and https://; strip unsafe cleanly without stray '!' or ')'
+	// Images first: opt-in only via options.allowImages; disallowed/unsafe images fall back to alt text
 	html = html.replace(IMAGE_REGEX, (_, alt: string, rawUrl: string) => {
 		const normalizedUrl = rawUrl.trim();
-		if (/^https?:\/\//i.test(normalizedUrl)) {
-			const idx = tagTokens.length;
-			tagTokens.push(
+		if (isAllowedImageUrl(normalizedUrl, options.allowImages)) {
+			const idx = imageTokens.length;
+			imageTokens.push(
 				`<img src="${normalizedUrl}" alt="${alt}" loading="lazy" class="genui-md-img" />`
 			);
-			return `${SENTINEL_OPEN}T${idx}${SENTINEL_CLOSE}`;
+			return `${SENTINEL_OPEN}I${idx}${SENTINEL_CLOSE}`;
 		}
 		return alt;
 	});
@@ -52,19 +99,23 @@ function renderInline(raw: string): string {
 		const normalizedUrl = rawUrl.trim();
 		const formattedLabel = formatInlineEmphasis(label);
 		if (/^https?:\/\//i.test(normalizedUrl)) {
-			const idx = tagTokens.length;
-			tagTokens.push(
+			const idx = linkTokens.length;
+			linkTokens.push(
 				`<a href="${normalizedUrl}" target="_blank" rel="noopener noreferrer">${formattedLabel}</a>`
 			);
-			return `${SENTINEL_OPEN}T${idx}${SENTINEL_CLOSE}`;
+			return `${SENTINEL_OPEN}L${idx}${SENTINEL_CLOSE}`;
 		}
 		return formattedLabel;
 	});
 
 	html = formatInlineEmphasis(html);
 
-	html = html.replace(/\uE000T(\d+)\uE001/g, (_, idxStr: string) => {
-		return tagTokens[Number(idxStr)] ?? '';
+	// Restore outer-to-inner: links -> images -> code spans so nested [![alt](url)](href) resolves cleanly
+	html = html.replace(/\uE000L(\d+)\uE001/g, (_, idxStr: string) => {
+		return linkTokens[Number(idxStr)] ?? '';
+	});
+	html = html.replace(/\uE000I(\d+)\uE001/g, (_, idxStr: string) => {
+		return imageTokens[Number(idxStr)] ?? '';
 	});
 	return html.replace(/\uE000C(\d+)\uE001/g, (_, idxStr: string) => {
 		return codeSpans[Number(idxStr)] ?? '';
@@ -119,7 +170,7 @@ function isFenceStart(line: string): RegExpMatchArray | null {
 	return line.match(/^\s*```([a-zA-Z0-9_:+-]*)\s*$/);
 }
 
-export function renderMarkdown(source: string): string {
+export function renderMarkdown(source: string, options: RenderMarkdownOptions = {}): string {
 	const text = (source ?? '').replace(/\r\n?/g, '\n').trim();
 	if (!text) return '';
 
@@ -159,7 +210,7 @@ export function renderMarkdown(source: string): string {
 		const headingMatch = line.match(/^(#{1,4})\s+(.+)$/);
 		if (headingMatch) {
 			const level = headingMatch[1].length;
-			blocks.push(`<h${level}>${renderInline(headingMatch[2].trim())}</h${level}>`);
+			blocks.push(`<h${level}>${renderInline(headingMatch[2].trim(), options)}</h${level}>`);
 			i++;
 			continue;
 		}
@@ -187,7 +238,10 @@ export function renderMarkdown(source: string): string {
 			}
 
 			const thead = `<thead><tr>${headers
-				.map((h, idx) => `<th style="text-align:${alignments[idx] ?? 'left'}">${renderInline(h)}</th>`)
+				.map(
+					(h, idx) =>
+						`<th style="text-align:${alignments[idx] ?? 'left'}">${renderInline(h, options)}</th>`
+				)
 				.join('')}</tr></thead>`;
 
 			const tbody =
@@ -198,7 +252,7 @@ export function renderMarkdown(source: string): string {
 									`<tr>${headers
 										.map(
 											(_, idx) =>
-												`<td style="text-align:${alignments[idx] ?? 'left'}">${renderInline(row[idx] ?? '')}</td>`
+												`<td style="text-align:${alignments[idx] ?? 'left'}">${renderInline(row[idx] ?? '', options)}</td>`
 										)
 										.join('')}</tr>`
 							)
@@ -215,7 +269,9 @@ export function renderMarkdown(source: string): string {
 				quoteLines.push(lines[i].replace(/^\s*>\s?/, ''));
 				i++;
 			}
-			blocks.push(`<blockquote>${quoteLines.map((l) => renderInline(l)).join('<br />')}</blockquote>`);
+			blocks.push(
+				`<blockquote>${quoteLines.map((l) => renderInline(l, options)).join('<br />')}</blockquote>`
+			);
 			continue;
 		}
 
@@ -225,7 +281,9 @@ export function renderMarkdown(source: string): string {
 				items.push(lines[i].replace(/^\s*[-*•]\s+/, ''));
 				i++;
 			}
-			blocks.push(`<ul>${items.map((item) => `<li>${renderInline(item)}</li>`).join('')}</ul>`);
+			blocks.push(
+				`<ul>${items.map((item) => `<li>${renderInline(item, options)}</li>`).join('')}</ul>`
+			);
 			continue;
 		}
 
@@ -235,7 +293,9 @@ export function renderMarkdown(source: string): string {
 				items.push(lines[i].replace(/^\s*\d+\.\s+/, ''));
 				i++;
 			}
-			blocks.push(`<ol>${items.map((item) => `<li>${renderInline(item)}</li>`).join('')}</ol>`);
+			blocks.push(
+				`<ol>${items.map((item) => `<li>${renderInline(item, options)}</li>`).join('')}</ol>`
+			);
 			continue;
 		}
 
@@ -255,7 +315,7 @@ export function renderMarkdown(source: string): string {
 			i++;
 		}
 		if (paraLines.length > 0) {
-			blocks.push(`<p>${paraLines.map((l) => renderInline(l)).join('<br />')}</p>`);
+			blocks.push(`<p>${paraLines.map((l) => renderInline(l, options)).join('<br />')}</p>`);
 		}
 	}
 
