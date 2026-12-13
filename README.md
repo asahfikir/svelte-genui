@@ -77,9 +77,22 @@ Import `svelte-genui/styles` (or only `svelte-genui/themes/<name>.css`) and pick
 ```css
 .my-corporate-chat {
   --genui-surface: #ffffff;
-  --genui-accent: #0f766e;
+  --genui-accent: #0f766e;       /* interactive buttons, active tabs, links */
+  --genui-data: #0284c7;         /* default chart bars/lines & untoned sparklines */
+  --genui-data-soft: rgba(2, 132, 199, 0.14);
   --genui-radius: 10px;
 }
+```
+
+### Pluggable Markdown Renderer
+Swap the built-in Markdown parser with your own (e.g. `marked` + `DOMPurify`, or a custom Svelte component) via `renderMarkdown` or `markdownComponent` — automatically inherited by top-level prose, `Callout`, and `Tabs`:
+
+```svelte
+<GenUIRenderer
+  content={msg}
+  renderMarkdown={(src) => mySafeMarkedRenderer(src)}
+/>
+<!-- or pass markdownComponent={MyCustomMarkdownComponent} -->
 ```
 
 ### Tier 2 — Unstyled + Slot Classes
@@ -93,10 +106,11 @@ Import `svelte-genui/styles` (or only `svelte-genui/themes/<name>.css`) and pick
 ```
 
 ### Tier 3 — Custom Component Registry
+Component exports (`MetricGrid`, `DataTable`, `StatusList`, `Tabs`, `Callout`, `Chart`, `Timeline`, `KeyValue`, `Code`, `ActionBar`) sit cleanly alongside core TypeScript interfaces (`MetricGridBlock`, `TabsBlock`, `ChartBlock`, `CodeBlock`, etc.):
 
 ```svelte
 <script lang="ts">
-  import { GenUIRenderer, extendRegistry } from 'svelte-genui';
+  import { GenUIRenderer, extendRegistry, type DataTableBlock } from 'svelte-genui';
   import CustomDataTable from './CustomDataTable.svelte';
 
   const registry = extendRegistry({ data_table: CustomDataTable });

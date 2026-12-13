@@ -11,6 +11,8 @@
 		--genui-accent: var(--primary, #18181b);
 		--genui-accent-soft: color-mix(in srgb, var(--primary, #18181b) 12%, transparent);
 		--genui-accent-contrast: var(--primary-foreground, #fafafa);
+		--genui-data: var(--chart-1, var(--primary, #0d9488));
+		--genui-data-soft: color-mix(in srgb, var(--genui-data) 14%, transparent);
 		--genui-danger: var(--destructive, #ef4444);
 		--genui-radius: var(--radius, 0.625rem);
 		--genui-shadow: none;

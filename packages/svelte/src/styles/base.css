@@ -204,6 +204,7 @@
 	.genui-tone-warn { color: var(--genui-warn); }
 	.genui-tone-danger { color: var(--genui-danger); }
 	.genui-tone-info { color: var(--genui-info); }
+	.genui-tone-data { color: var(--genui-data, var(--genui-accent)); }
 	.genui-tone-neutral { color: var(--genui-text-muted); }
 
 	/* Data Table */
@@ -521,6 +522,14 @@
 		color: var(--genui-accent);
 		text-decoration: underline;
 		text-underline-offset: 2px;
+	}
+	.genui-md-img {
+		display: block;
+		max-width: 100%;
+		height: auto;
+		border-radius: var(--genui-radius-sm);
+		margin: 0.45em 0;
+		border: 1px solid var(--genui-border);
 	}
 	.genui-md code {
 		font-family: var(--genui-font-mono);

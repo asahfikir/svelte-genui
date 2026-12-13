@@ -4,7 +4,14 @@
 		type GenUIActionEvent,
 		type GenUIBlockInput
 	} from '@svelte-genui/core';
-	import { getGenUIContext, type GenUIMode, type GenUIThemeName } from '../context';
+	import {
+		getGenUIContext,
+		setGenUIContext,
+		type GenUIMarkdownComponent,
+		type GenUIMarkdownRenderer,
+		type GenUIMode,
+		type GenUIThemeName
+	} from '../context';
 	import { createDefaultRegistry, type GenUIClassSlots, type GenUIRegistry } from '../registry';
 	import BlockSwitch from './BlockSwitch.svelte';
 	import FallbackBlock from './FallbackBlock.svelte';
@@ -19,6 +26,8 @@
 		classes,
 		registry,
 		onAction,
+		renderMarkdown,
+		markdownComponent,
 		allowCustom = true,
 		class: className = '',
 		style = ''
@@ -30,19 +39,50 @@
 		classes?: GenUIClassSlots;
 		registry?: GenUIRegistry;
 		onAction?: (event: GenUIActionEvent) => void;
+		renderMarkdown?: GenUIMarkdownRenderer;
+		markdownComponent?: GenUIMarkdownComponent;
 		allowCustom?: boolean;
 		class?: string;
 		style?: string;
 	} = $props();
 
-	const ctx = getGenUIContext();
+	const parentCtx = getGenUIContext();
 
-	let activeTheme = $derived(theme ?? ctx?.theme ?? 'neutral');
-	let activeMode = $derived(mode ?? ctx?.mode ?? 'auto');
-	let isUnstyled = $derived(unstyled ?? ctx?.unstyled ?? false);
-	let activeClasses = $derived({ ...(ctx?.classes ?? {}), ...(classes ?? {}) });
-	let activeRegistry = $derived(registry ?? ctx?.registry ?? createDefaultRegistry());
-	let activeAction = $derived(onAction ?? ctx?.onAction);
+	let activeTheme = $derived(theme ?? parentCtx?.theme ?? 'neutral');
+	let activeMode = $derived(mode ?? parentCtx?.mode ?? 'auto');
+	let isUnstyled = $derived(unstyled ?? parentCtx?.unstyled ?? false);
+	let activeClasses = $derived({ ...(parentCtx?.classes ?? {}), ...(classes ?? {}) });
+	let activeRegistry = $derived(registry ?? parentCtx?.registry ?? createDefaultRegistry());
+	let activeAction = $derived(onAction ?? parentCtx?.onAction);
+	let activeRenderMarkdown = $derived(renderMarkdown ?? parentCtx?.renderMarkdown);
+	let activeMarkdownComponent = $derived(markdownComponent ?? parentCtx?.markdownComponent);
+
+	setGenUIContext({
+		get theme() {
+			return activeTheme;
+		},
+		get mode() {
+			return activeMode;
+		},
+		get unstyled() {
+			return isUnstyled;
+		},
+		get classes() {
+			return activeClasses;
+		},
+		get registry() {
+			return activeRegistry;
+		},
+		get onAction() {
+			return activeAction;
+		},
+		get renderMarkdown() {
+			return activeRenderMarkdown;
+		},
+		get markdownComponent() {
+			return activeMarkdownComponent;
+		}
+	});
 
 	let segments = $derived(parseGenUI(content, { allowCustom }));
 </script>
@@ -56,7 +96,11 @@
 >
 	{#each segments as seg, idx (idx)}
 		{#if seg.kind === 'markdown'}
-			<MarkdownBlock content={seg.content} />
+			<MarkdownBlock
+				content={seg.content}
+				renderMarkdown={activeRenderMarkdown}
+				markdownComponent={activeMarkdownComponent}
+			/>
 		{:else if seg.kind === 'streaming'}
 			<StreamingBlock blockTypeHint={seg.blockTypeHint} classes={activeClasses} />
 		{:else if seg.kind === 'fallback'}

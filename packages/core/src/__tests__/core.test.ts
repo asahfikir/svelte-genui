@@ -134,15 +134,26 @@ describe('parseGenUI', () => {
 });
 
 describe('markdown & prompt', () => {
-	test('renderMarkdown escapes scripts and unsafe URLs', () => {
-		const html = renderMarkdown('<script>alert(1)</script> [bad](javascript:alert(1)) [ok](https://heroicons.com)');
+	test('renderMarkdown escapes scripts, rejects unsafe link/image URLs without stray parens or !, and renders https images', () => {
+		const html = renderMarkdown(
+			'<script>alert(1)</script> [bad](javascript:alert(1)) [Wiki](https://en.wikipedia.org/wiki/Skyrim_(video_game))'
+		);
 		expect(html).not.toContain('<script>');
 		expect(html).not.toContain('javascript:');
-		expect(html).toContain('href="https://heroicons.com"');
+		expect(html).toContain('href="https://en.wikipedia.org/wiki/Skyrim_(video_game)"');
+
+		expect(renderMarkdown('[x](javascript:alert(1))')).toBe('<p>x</p>');
+		expect(renderMarkdown('![Bad](javascript:alert(1))')).toBe('<p>Bad</p>');
+		expect(renderMarkdown('![Diagram](https://example.com/chart_v2.png)')).toBe(
+			'<p><img src="https://example.com/chart_v2.png" alt="Diagram" loading="lazy" class="genui-md-img" /></p>'
+		);
 	});
 
-	test('stripMarkdown cleans genui fences for compact previews', () => {
+	test('stripMarkdown cleans genui fences, images, and unsafe links', () => {
 		expect(stripMarkdown('## Title\n```genui\n{"type":"chart"}\n```')).toBe('Title [interactive widget]');
+		expect(stripMarkdown('![Logo](https://example.com/a.png) and [x](javascript:alert(1))')).toBe(
+			'Logo and x'
+		);
 	});
 
 	test('buildSystemPrompt includes only requested blocks', () => {

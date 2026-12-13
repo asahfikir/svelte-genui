@@ -11,6 +11,8 @@
 		--genui-accent: #d97706;
 		--genui-accent-soft: rgba(217, 119, 6, 0.12);
 		--genui-accent-contrast: #ffffff;
+		--genui-data: #0f766e;
+		--genui-data-soft: rgba(15, 118, 110, 0.14);
 		--genui-ok: #2f7d4d;
 		--genui-ok-soft: rgba(47, 125, 77, 0.12);
 		--genui-warn: #b45309;

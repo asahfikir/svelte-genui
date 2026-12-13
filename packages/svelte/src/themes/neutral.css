@@ -10,6 +10,8 @@
 		--genui-accent: #2563eb;
 		--genui-accent-soft: rgba(37, 99, 235, 0.1);
 		--genui-accent-contrast: #ffffff;
+		--genui-data: #0d9488;
+		--genui-data-soft: rgba(13, 148, 136, 0.14);
 		--genui-ok: #16a34a;
 		--genui-ok-soft: rgba(22, 163, 74, 0.12);
 		--genui-warn: #d97706;
@@ -32,6 +34,8 @@
 		--genui-accent: #60a5fa;
 		--genui-accent-soft: rgba(96, 165, 250, 0.16);
 		--genui-accent-contrast: #0b1220;
+		--genui-data: #2dd4bf;
+		--genui-data-soft: rgba(45, 212, 191, 0.16);
 		--genui-ok: #4ade80;
 		--genui-ok-soft: rgba(74, 222, 128, 0.15);
 		--genui-warn: #fbbf24;

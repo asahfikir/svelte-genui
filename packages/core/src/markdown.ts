@@ -10,9 +10,21 @@ export function escapeHtml(input: string): string {
 		.replace(/'/g, '&#39;');
 }
 
+const IMAGE_REGEX = /!\[([^\]]*)\]\(((?:[^()\s]|\([^()\s]*\))+)\)/g;
+const LINK_REGEX = /\[([^\]]+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)/g;
+
+function formatInlineEmphasis(text: string): string {
+	return text
+		.replace(/\*\*([^\n*](?:[^\n]*?[^\n*])?)\*\*/g, '<strong>$1</strong>')
+		.replace(/(?<!\w)__([^\n_](?:[^\n]*?[^\n_])?)__(?!\w)/g, '<strong>$1</strong>')
+		.replace(/~~([^\n~]+)~~/g, '<del>$1</del>')
+		.replace(/(?<!\*)\*([^\n*](?:[^\n]*?[^\n*])?)\*(?!\*)/g, '<em>$1</em>');
+}
+
 function renderInline(raw: string): string {
 	const cleaned = raw.replace(/[\uE000\uE001]/g, '');
 	const codeSpans: string[] = [];
+	const tagTokens: string[] = [];
 
 	const withCodeTokens = cleaned.replace(/`([^`\n]+)`/g, (_, code: string) => {
 		const idx = codeSpans.length;
@@ -22,20 +34,38 @@ function renderInline(raw: string): string {
 
 	let html = escapeHtml(withCodeTokens);
 
-	// Allow only http:// and https:// links
-	html = html.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label: string, rawUrl: string) => {
+	// Images first: ![alt](url) — allow only http:// and https://; strip unsafe cleanly without stray '!' or ')'
+	html = html.replace(IMAGE_REGEX, (_, alt: string, rawUrl: string) => {
 		const normalizedUrl = rawUrl.trim();
 		if (/^https?:\/\//i.test(normalizedUrl)) {
-			return `<a href="${normalizedUrl}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+			const idx = tagTokens.length;
+			tagTokens.push(
+				`<img src="${normalizedUrl}" alt="${alt}" loading="lazy" class="genui-md-img" />`
+			);
+			return `${SENTINEL_OPEN}T${idx}${SENTINEL_CLOSE}`;
 		}
-		return label;
+		return alt;
 	});
 
-	html = html.replace(/\*\*([^\n*](?:[^\n]*?[^\n*])?)\*\*/g, '<strong>$1</strong>');
-	html = html.replace(/(?<!\w)__([^\n_](?:[^\n]*?[^\n_])?)__(?!\w)/g, '<strong>$1</strong>');
-	html = html.replace(/~~([^\n~]+)~~/g, '<del>$1</del>');
-	html = html.replace(/(?<!\*)\*([^\n*](?:[^\n]*?[^\n*])?)\*(?!\*)/g, '<em>$1</em>');
+	// Links next: [label](url) — allow only http:// and https://; strip unsafe cleanly without stray ')'
+	html = html.replace(LINK_REGEX, (_, label: string, rawUrl: string) => {
+		const normalizedUrl = rawUrl.trim();
+		const formattedLabel = formatInlineEmphasis(label);
+		if (/^https?:\/\//i.test(normalizedUrl)) {
+			const idx = tagTokens.length;
+			tagTokens.push(
+				`<a href="${normalizedUrl}" target="_blank" rel="noopener noreferrer">${formattedLabel}</a>`
+			);
+			return `${SENTINEL_OPEN}T${idx}${SENTINEL_CLOSE}`;
+		}
+		return formattedLabel;
+	});
 
+	html = formatInlineEmphasis(html);
+
+	html = html.replace(/\uE000T(\d+)\uE001/g, (_, idxStr: string) => {
+		return tagTokens[Number(idxStr)] ?? '';
+	});
 	return html.replace(/\uE000C(\d+)\uE001/g, (_, idxStr: string) => {
 		return codeSpans[Number(idxStr)] ?? '';
 	});
@@ -238,7 +268,8 @@ export function stripMarkdown(source: string): string {
 		.replace(/```(?:genui|json:genui)\s*[\s\S]*?```/gi, ' [interactive widget] ')
 		.replace(/```[\s\S]*?```/g, ' [code] ')
 		.replace(/`([^`]+)`/g, '$1')
-		.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1')
+		.replace(/!\[([^\]]*)\]\(((?:[^()\s]|\([^()\s]*\))+)\)/g, '$1')
+		.replace(/\[([^\]]+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)/g, '$1')
 		.replace(/^#{1,6}\s+/gm, '')
 		.replace(/^\s*>\s?/gm, '')
 		.replace(/(\*\*|__|~~|\*)/g, '')

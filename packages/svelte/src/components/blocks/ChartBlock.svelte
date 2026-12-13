@@ -31,7 +31,7 @@
 		if (tone === 'warn') return 'var(--genui-warn, #d97706)';
 		if (tone === 'danger') return 'var(--genui-danger, #dc2626)';
 		if (tone === 'info') return 'var(--genui-info, #0284c7)';
-		return 'var(--genui-accent, #2563eb)';
+		return 'var(--genui-data, var(--genui-accent, #0d9488))';
 	}
 
 	let linePoints = $derived.by(() => {
@@ -113,13 +113,13 @@
 			{/each}
 
 			{#if areaStr}
-				<polygon points={areaStr} fill="var(--genui-accent-soft)" />
+				<polygon points={areaStr} fill="var(--genui-data-soft, var(--genui-accent-soft))" />
 			{/if}
 
 			{#if polylineStr}
 				<polyline
 					fill="none"
-					stroke="var(--genui-accent)"
+					stroke="var(--genui-data, var(--genui-accent))"
 					stroke-width="2.2"
 					stroke-linecap="round"
 					stroke-linejoin="round"

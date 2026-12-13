@@ -14,6 +14,7 @@
 	let mode = $state<GenUIMode>('light');
 	let unstyled = $state(false);
 	let accentColor = $state('#d97706');
+	let dataColor = $state('#0f766e');
 	let radiusPx = $state(12);
 	let fontScale = $state(100);
 	let activeTab = $state<'preview' | 'editor' | 'prompt' | 'actions'>('preview');
@@ -43,6 +44,12 @@
 				: demo.recommendedTheme === 'parchment'
 					? '#d97706'
 					: '#2563eb';
+		dataColor =
+			demo.recommendedTheme === 'glass-slate'
+				? '#58bdf8'
+				: demo.recommendedTheme === 'parchment'
+					? '#0f766e'
+					: '#0d9488';
 	}
 
 	// Initialize first demo
@@ -103,7 +110,7 @@
 	});
 
 	let customStyle = $derived(
-		`--genui-accent: ${accentColor}; --genui-radius: ${radiusPx}px; --genui-font-scale: ${(fontScale / 100).toFixed(2)};`
+		`--genui-accent: ${accentColor}; --genui-data: ${dataColor}; --genui-data-soft: color-mix(in srgb, ${dataColor} 16%, transparent); --genui-radius: ${radiusPx}px; --genui-font-scale: ${(fontScale / 100).toFixed(2)};`
 	);
 
 	let generatedPrompt = $derived(buildSystemPrompt());
@@ -197,7 +204,7 @@
 
 				<div class="grid grid-cols-2 gap-2.5">
 					<div>
-						<label for="accent-inp" class="mb-1 block text-[11px] text-slate-400">Accent</label>
+						<label for="accent-inp" class="mb-1 block text-[11px] text-slate-400">UI Accent</label>
 						<input
 							id="accent-inp"
 							type="color"
@@ -206,18 +213,28 @@
 						/>
 					</div>
 					<div>
-						<label for="radius-inp" class="mb-1 block text-[11px] text-slate-400">
-							Radius ({radiusPx}px)
-						</label>
+						<label for="data-inp" class="mb-1 block text-[11px] text-slate-400">Chart Data</label>
 						<input
-							id="radius-inp"
-							type="range"
-							min="0"
-							max="20"
-							bind:value={radiusPx}
-							class="w-full accent-amber-400"
+							id="data-inp"
+							type="color"
+							bind:value={dataColor}
+							class="h-8 w-full cursor-pointer rounded border border-slate-700 bg-slate-950 p-0.5"
 						/>
 					</div>
+				</div>
+
+				<div>
+					<label for="radius-inp" class="mb-1 block text-[11px] text-slate-400">
+						Radius ({radiusPx}px)
+					</label>
+					<input
+						id="radius-inp"
+						type="range"
+						min="0"
+						max="20"
+						bind:value={radiusPx}
+						class="w-full accent-amber-400"
+					/>
 				</div>
 
 				<div>

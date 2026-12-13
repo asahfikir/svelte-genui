@@ -37,6 +37,7 @@
 		if (tone === 'warn') return 'genui-tone-warn';
 		if (tone === 'danger') return 'genui-tone-danger';
 		if (tone === 'info') return 'genui-tone-info';
+		if (tone === 'data') return 'genui-tone-data';
 		return 'genui-tone-neutral';
 	}
 </script>
@@ -74,7 +75,7 @@
 						preserveAspectRatio="none"
 						aria-hidden="true"
 						style="margin-top: 0.35rem; display: block;"
-						class={toneClass(item.tone ?? 'info')}
+						class={toneClass(item.tone ?? 'data')}
 					>
 						<polyline
 							fill="none"
