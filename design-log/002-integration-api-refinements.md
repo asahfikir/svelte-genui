@@ -100,3 +100,12 @@ While integrating `https://github.com/asahfikir/svelte-genui` into a production 
 - **Verification**:
   - `svelte-genui`: `bun test` (**8 pass, 0 fail**, 43 assertions), `bun run check` (**0 errors and 0 warnings**), `bun run build:playground` succeeded (`✓ built in 3.17s`).
   - `high-hrothgar`: `bun run check` (**0 errors and 0 warnings**), `bun test` (**19 pass, 0 fail**, 145 assertions).
+
+
+### Fail-Closed Predicate & Host Query Warning (`2026-12-14`)
+- **Commit**: `51721e4` on `origin/main` (`https://github.com/asahfikir/svelte-genui.git`).
+- **Changes**:
+  - Wrapped `policy(rawUrl)` inside `try { ... } catch { return false; }` in `packages/core/src/markdown.ts` so throwing `allowImages` callbacks degrade cleanly to alt text instead of crashing renders.
+  - Added throwing-callback assertion in `packages/core/src/__tests__/core.test.ts`.
+  - Documented in `README.md` that hosts on the `allowImages` allow-list still receive model-written query strings (list only self-controlled hosts or validate URLs with a predicate function).
+- **Status**: Clean on `origin/main`; `bun test` (**8 pass, 0 fail**, 44 assertions), `bun run check` (**0 errors and 0 warnings**).
